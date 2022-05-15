@@ -1,8 +1,7 @@
 #!/usr/bin/python3
 
 import datetime
-import os
-from dotenv import load_dotenv
+import settings
 
 def read_times():
     times = []
@@ -60,10 +59,9 @@ def get_prediction():
 
 def time_is_reasonable(time):
     prediction = get_prediction()
-    load_dotenv()
     prediction += datetime.timedelta(
-        seconds=int(os.getenv('CORRECTION_SECONDS', 0))  # Correction to the regression
+        seconds=getattr(settings, 'CORRECTION_SECONDS', 0)  # Correction to the regression
     )
-    return abs((time - prediction).total_seconds()) <= int(os.getenv(
-        "ACCEPTABLE_INTERVAL", 30
+    return abs((time - prediction).total_seconds()) <= int(getattr(
+        settings, "ACCEPTABLE_INTERVAL", 30
     ))
