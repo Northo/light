@@ -62,8 +62,8 @@ def time_is_reasonable(time):
     prediction = get_prediction()
     load_dotenv()
     prediction += datetime.timedelta(
-        seconds=os.getenv('CORRECTION_SECONDS', 0)  # Correction to the regression
+        seconds=int(os.getenv('CORRECTION_SECONDS', 0))  # Correction to the regression
     )
-    return abs((time - prediction).total_seconds()) <= os.getenv(
+    return abs((time - prediction).total_seconds()) <= int(os.getenv(
         "ACCEPTABLE_INTERVAL", 30
-    )
+    ))
