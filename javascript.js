@@ -97,7 +97,8 @@ function updatePrediction() {
 	let req = new XMLHttpRequest();
 	req.open("GET", "predict.php");
 	req.addEventListener("load", function() {
-		let secs = parseInt(req.response);
+        let data = JSON.parse(req.response)
+		let secs = parseInt(data.ms);
 		prediction = new Date(secs);
 		document.getElementById("prediction").innerHTML = dateString(prediction, "hh:mm:ss.sss");
 	});
