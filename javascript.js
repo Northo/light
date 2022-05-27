@@ -168,6 +168,7 @@ function updateTable() {
 
 		let times = JSON.parse(req.response);
 		let n = times.length - 1;
+        console.log(times, n);
 		for (let i = 0; i < n; i++) { // skip last empty line
 			let time = new Date(times[i].measured);
 
@@ -183,12 +184,12 @@ function updateTable() {
 			let cell4 = row.insertCell();
 			cell1.innerHTML = dateString(time, "DD.MM.YY");
 			cell2.innerHTML = dateString(time, "hh:mm:ss");
-			let offset = ((msecs - msecs_pred) / 1000);
+            let offset = (times[i].measured - times[i].prediction) / 1000;
 			let sign = offset > 0 ? "+" : "−";
 			offset = Math.abs(offset);
 			if (!isNaN(offset)) {
 				offset = offset.toFixed(1);
-				cell3.innerHTML = dateString(time_pred, "hh:mm:ss.sss");
+				cell3.innerHTML = dateString(times[i].prediction, "hh:mm:ss.sss");
 				cell4.innerHTML = sign + offset + " s";
 				if (offset >= 20) {
 					cell4.style.backgroundColor = "red";
