@@ -29,7 +29,7 @@ if __name__ == "__main__":
     logging.info("executing \"%s\"", " ".join(sys.argv))
 
     if args[0] == "predict":
-        ms = int(measure.get_prediction().timestamp() * 1000)
+        ms = int(measure.get_prediction_today().timestamp() * 1000)
         correction = getattr(
             settings, "CORRECTION_SECONDS", 0
         )  # Correction to the regression
@@ -57,11 +57,12 @@ if __name__ == "__main__":
         else:
             print("no")
     elif args[0] == "list":
-        epoch = datetime.datetime.utcfromtimestamp(0)
-        times = measure.read_times()
-        for time in times:
-            millis = int((time - epoch).total_seconds() * 1000)
-            print(millis)
+        # epoch = datetime.datetime.utcfromtimestamp(0)
+        # times = measure.read_times()
+        # for time in times:
+        #     millis = int((time - epoch).total_seconds() * 1000)
+        #     print(millis)
+        print(json.dump(measure.get_prediction_all_times()))
     elif args[0] == "time":
         ms = int(time.time() * 1000)
         print(ms)

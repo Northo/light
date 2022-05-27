@@ -39,11 +39,12 @@ def time_is_available(time):
             return False
     return True
 
-def get_prediction():
+def get_prediction(old_times, date):
+    """Give prediction on date using old_times"""
     epoch = datetime.datetime.utcfromtimestamp(0)
     x = []
     y = []
-    for time in read_times():
+    for time in old_times:
         days = (time - epoch).days
         secs = (time - epoch).total_seconds()
         x.append(days)
@@ -51,11 +52,26 @@ def get_prediction():
 
     a, b = linear_regression(x, y)
 
-    today = datetime.datetime.today()
-    days = (today - epoch).days
+    days = (date - epoch).days
     secs = a * days + b
     time_prediction = datetime.datetime.utcfromtimestamp(secs)
     return time_prediction
+
+def get_prediction_today():
+    return get_prediction(read_times(), datetime.datetime.today())
+
+def get_prediction_all_times():
+    measurements = read_times()
+    predictions = []
+    for i in range(len(measurements)):
+        date = old_times[i].date()
+        prediction = get_prediction(old_times[:i], date)
+        predictions.append({
+            "date": date,
+            "measured": old_times[i],
+            "predicted": prediction,
+        })
+    return predictions
 
 def time_is_reasonable(time):
     prediction = get_prediction()
