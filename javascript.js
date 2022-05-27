@@ -166,24 +166,10 @@ function updateTable() {
 		let tabletop = document.getElementById("lighttabletop");
 		let tablebottom = document.getElementById("lighttablebottom");
 
-		let sx = 0, sy = 0, sxx = 0, sxy = 0, syy = 0;
-
-		let times = req.response.split("\n");
+		let times = JSON.parse(req.response);
 		let n = times.length - 1;
 		for (let i = 0; i < n; i++) { // skip last empty line
-			let msecs = parseInt(times[i]);
-			let time = new Date(msecs);
-			time = dateUTC(time);
-
-			// predict based on previous measurements
-			let delta = i * sxx - sx * sx;
-			let a = (i * sxy - sx * sy) / delta;
-			let b = (sy * sxx - sx * sxy) / delta;
-
-			let days = Math.floor(msecs / (24 * 60 * 60 * 1000));
-			let msecs_pred = a * days + b;
-			let time_pred = new Date(msecs_pred);
-			time_pred = dateUTC(time_pred);
+			let time = new Date(times[i].measured);
 
 			if (n - i <= 5) {
 				var row = tabletop.insertRow(1);
@@ -212,13 +198,6 @@ function updateTable() {
 					cell4.style.backgroundColor = "yellow";
 				}
 			}
-
-			// for next
-			sx += days;
-			sy += msecs;
-			sxx += days * days;
-			sxy += days * msecs;
-			syy += msecs * msecs;
 		}
 
 		// determine streak by counting backwards

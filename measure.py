@@ -62,14 +62,19 @@ def get_prediction_today():
 
 def get_prediction_all_times():
     measurements = read_times()
-    predictions = []
-    for i in range(len(measurements)):
-        date = old_times[i].date()
-        prediction = get_prediction(old_times[:i], date)
+    predictions = [{
+            "date": str(date),
+            "measured": str(date),
+            "predicted": None,
+        } for date in measurements[:2]]
+    # No prediction for the two first dates
+    for i in range(2,len(measurements)):
+        date = measurements[i]
+        prediction = get_prediction(measurements[:i], date)
         predictions.append({
-            "date": date,
-            "measured": old_times[i],
-            "predicted": prediction,
+            "date": str(date),
+            "measured": str(measurements[i]),
+            "predicted": str(prediction),
         })
     return predictions
 

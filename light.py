@@ -62,7 +62,8 @@ if __name__ == "__main__":
         # for time in times:
         #     millis = int((time - epoch).total_seconds() * 1000)
         #     print(millis)
-        print(json.dump(measure.get_prediction_all_times()))
+        # print(measure.get_prediction_today())
+        print(json.dumps(measure.get_prediction_all_times()))
     elif args[0] == "time":
         ms = int(time.time() * 1000)
         print(ms)
