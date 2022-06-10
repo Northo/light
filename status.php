@@ -1,4 +1,4 @@
 <?php
-$answer = exec("./light.py open");
+$answer = exec("./light.py status");
 echo "$answer";
 ?>

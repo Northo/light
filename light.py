@@ -19,6 +19,19 @@ def initialize_log():
     handler = logging.FileHandler(filename, "a", "utf-8")
     logging.basicConfig(level=minlevel, format=format, handlers=[handler])
 
+def get_full_status():
+    """Get full server status as dict"""
+    times = measure.get_prediction_all_times()  # Measured and predicted
+    nextEstiamte = measure.get_prediction_today()
+    interval = getattr(settings, "ACCEPTABLE_INTERVAL", 30)
+    return {
+        "measurements": times,
+        "nextEstiamte": str(nextEstiamte),
+        "acceptableInterval": interval,
+        "serverTime": str(datetime.datetime.now()),
+    }
+
+
 if __name__ == "__main__":
     initialize_log()
 
@@ -27,6 +40,27 @@ if __name__ == "__main__":
         args[i] = sys.argv[1+i]
 
     logging.info("executing \"%s\"", " ".join(sys.argv))
+    if args[0] == "status":
+        print(json.dumps(get_full_status()))
+    elif args[0] == "register":
+        # add new time
+        now = datetime.datetime.now()
+        success = False
+        if not measure.time_is_available(now):
+            msg = "Slukking allerede registrert."
+            logging.info("denied registration due to earlier registration today")
+        elif not measure.time_is_reasonable(now):
+            msg = "Ufysikalsk tid. For stort avvik."
+            logging.info("denied registration due to large deviation from prediction")
+        else:
+            measure.add_time(now)
+            success = True
+            msg = "Slukking registrert."
+            logging.info("successfully registered")
+        print(json.dumps({"success": success, "msg": msg}))
+    else:
+        print("Ugyldig kommando")
+
 
     if args[0] == "predict":
         ms = int(measure.get_prediction_today().timestamp() * 1000)
@@ -64,6 +98,8 @@ if __name__ == "__main__":
         #     print(millis)
         # print(measure.get_prediction_today())
         print(json.dumps(measure.get_prediction_all_times()))
+    elif args[0] == "full-status":
+        print_full_status()
     elif args[0] == "time":
         ms = int(time.time() * 1000)
         print(ms)

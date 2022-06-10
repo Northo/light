@@ -5,6 +5,34 @@ var offset = 0;
 var prediction;
 var registered = false;
 
+/*
+ * ### Endpoints ###
+ * @ /status.php
+ *   Returns JSON with all relevan information.
+ *   Response (JSON):
+ *
+ * {
+ *   "measurements": [
+ *     {
+ *       "measured": "datestring",
+ *       "predicted": "datestring"
+ *     },...
+ *   ],
+ *   "serverTime": "datestring",
+ *   "nextEstimate": "datestring",
+ *   "acceptableInterval": int,  // Deviation from estimater where registrations will be accepted
+ * }
+ *
+ * @ /register.php
+ * GET request to register light
+ * Response (JSON):
+ *
+ * {
+ *   "success": BOOL,
+ *   "msg": "more information"
+ * }
+ */
+
 const { createApp } = Vue
 createApp({
     data() {
@@ -222,7 +250,7 @@ function subscribe() {
 
 function updateTable() {
 	let req = new XMLHttpRequest();
-	req.open("GET", "list.php");
+
 	req.addEventListener("load", function() {
 		let tabletop = document.getElementById("lighttabletop");
 		let tablebottom = document.getElementById("lighttablebottom");
