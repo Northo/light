@@ -5,6 +5,67 @@ var offset = 0;
 var prediction;
 var registered = false;
 
+const { createApp } = Vue
+createApp({
+    data() {
+        return {
+            serverOffset: null,
+            clientTime: dayjs(),
+            updateInterval: 101,
+            streak: 0,
+            measurements: [{measured: dayjs("2018-04-12 19:49:58"), predicted: dayjs("2018-04-12 19:49:58").add(1, "second")}],
+            nextEstimate: dayjs().add(4, 'second'),
+        }
+    },
+    computed: {
+        serverTime() {
+            return this.clientTime.add(this.serverOffset, 'milliseconds')
+        },
+        timeToEstimateString() {
+            // There is a bug in timejs which makes negative difference appear strange
+			let difference = this.serverTime.diff(this.nextEstimate)
+            return (difference > 0 ? '+' : '-') + dayjs.duration(Math.abs(difference)).format('HH:mm:ss.SSS')
+        }
+    },
+    methods: {
+        measurementColor(measurement) {
+            let offset = Math.abs(measurement.predicted.diff(measurement.measured, 's'))
+			if (offset >= 20) {
+				return "red";
+			} else if (offset >= 10) {
+				return "orange";
+			} else if (offset >= 5) {
+				return "yellow";
+			}
+        }
+    },
+    mounted() {
+        this.measurements = [
+            {"measured": "2018-02-14 19:50:26", "predicted": null},
+            {"measured": "2018-02-17 19:50:24", "predicted": null},
+            {"measured": "2018-02-22 19:50:22", "predicted": "2018-02-22 19:50:20.444444"},
+            {"measured": "2018-02-25 19:50:15", "predicted": "2018-02-25 19:50:19.918367"},
+            {"measured": "2018-03-13 19:50:05", "predicted": "2018-03-13 19:50:03.335617"},
+            {"measured": "2018-03-14 19:50:05", "predicted": "2018-03-14 19:50:04.155375"},
+            {"measured": "2018-03-15 19:50:08", "predicted": "2018-03-15 19:50:03.700209"},
+            {"measured": "2018-03-16 19:50:03", "predicted": "2018-03-16 19:50:04.318182"},
+            {"measured": "2018-03-21 19:49:59", "predicted": "2018-03-21 19:50:00.339789"}
+        ].map(x => ({"measured": dayjs(x.measured), "predicted": dayjs(x.predicted) }) )
+        // ].map(x => ({"measured": dayjs(x.measured), "predicted": dayjs(x.predicted)}))
+
+        // fetch('status.php')
+        //     .then(response => response.json())
+        //     .then(data => {
+        //         console.log('uuuuasfd')
+        //         this.offset = dayjs().diff(dayjs(data.serverTime), 'ms');
+        //         this.streak = data.streak;
+        //         this.measurements = data.measurements;
+        //         this.nextEstimate = data.nextEstimate;
+        //     })
+        setInterval(() => {this.clientTime = dayjs()}, this.updateInterval)
+    }
+}).mount('#app')
+
 // Returns the given date represented with a UTC timezone
 function dateUTC(date) {
 	return new Date(date.getTime() + date.getTimezoneOffset() * 60 * 1000);
@@ -77,7 +138,7 @@ function updateTimer() {
 	} else {
 		color = "green";
 	}
-	document.getElementById("updatebuttonsubtext").innerHTML = text;
+	// document.getElementById("updatebuttonsubtext").innerHTML = text;
 	document.getElementById("updatebutton").style.backgroundColor = color;
 }
 
