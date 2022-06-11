@@ -43,9 +43,17 @@ createApp({
             streak: 0,
             measurements: null,
             nextEstimate: null,
+            showAllMeasurements: false,
         }
     },
     computed: {
+        measurementsToShow() {
+            let len = this.showAllMeasurements ? length(this.measurements) : 6;
+            if (this.measurements)
+                return this.measurements.slice(0, len)
+            else
+                return null
+        },
         serverTime() {
             return this.clientTime.add(this.serverOffset, 'milliseconds')
         },

@@ -60,7 +60,7 @@
 <table id="lighttable">
 <tbody id="lighttabletop">
 <tr><th>Dato</th><th>Målt slukketid</th><th>Estimert slukketid</th><th>Avvik</th></tr>
-<tr v-for="measurement in measurements">
+<tr v-for="measurement in measurementsToShow">
 	<td>{{ measurement.measured.format("DD.MM.YY") }}</td>
 	<td>{{ measurement.measured.format("HH:mm:ss") }}</td>
 	<td>{{ measurement.predicted.format("HH:mm:ss.SSS") }}</td>
