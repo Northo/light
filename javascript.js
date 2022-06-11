@@ -41,8 +41,8 @@ createApp({
             clientTime: dayjs(),
             updateInterval: 101,
             streak: 0,
-            measurements: [{measured: dayjs("2018-04-12 19:49:58"), predicted: dayjs("2018-04-12 19:49:58").add(1, "second")}],
-            nextEstimate: dayjs().add(4, 'second'),
+            measurements: null,
+            nextEstimate: null,
         }
     },
     computed: {
@@ -53,8 +53,12 @@ createApp({
             // There is a bug in timejs which makes negative difference appear strange
 			let difference = this.serverTime.diff(this.nextEstimate)
             return (difference > 0 ? '+' : '-') + dayjs.duration(Math.abs(difference)).format('HH:mm:ss.SSS')
-        }
-    },
+        },
+        registrationOpen() {
+            return Math.abs(this.serverTime.diff(this.nextEstimate, 's')) <= registrationHalfInterval * 2000
+            // TODO also check if we have registred today
+		}
+	},
     methods: {
         measurementColor(measurement) {
             let offset = Math.abs(measurement.predicted.diff(measurement.measured, 's'))
@@ -65,31 +69,34 @@ createApp({
 			} else if (offset >= 5) {
 				return "yellow";
 			}
+        },
+        deviationString(measured, predicted) {
+            // Return an appropriate 'deviation from predicted' string
+			// return dayjs.duration(
+            //     measured.diff(predicted)
+            // )
+			return dayjs.duration(measured.diff(predicted)).format('s') + ' s'
+        },
+        register() {
+            if (!this.registrationOpen)
+                return
+            fetch('register.php')
+                .then(response => response.json())
+                .then(data => {
+                    console.log(data)
+                })
         }
     },
     mounted() {
-        this.measurements = [
-            {"measured": "2018-02-14 19:50:26", "predicted": null},
-            {"measured": "2018-02-17 19:50:24", "predicted": null},
-            {"measured": "2018-02-22 19:50:22", "predicted": "2018-02-22 19:50:20.444444"},
-            {"measured": "2018-02-25 19:50:15", "predicted": "2018-02-25 19:50:19.918367"},
-            {"measured": "2018-03-13 19:50:05", "predicted": "2018-03-13 19:50:03.335617"},
-            {"measured": "2018-03-14 19:50:05", "predicted": "2018-03-14 19:50:04.155375"},
-            {"measured": "2018-03-15 19:50:08", "predicted": "2018-03-15 19:50:03.700209"},
-            {"measured": "2018-03-16 19:50:03", "predicted": "2018-03-16 19:50:04.318182"},
-            {"measured": "2018-03-21 19:49:59", "predicted": "2018-03-21 19:50:00.339789"}
-        ].map(x => ({"measured": dayjs(x.measured), "predicted": dayjs(x.predicted) }) )
-        // ].map(x => ({"measured": dayjs(x.measured), "predicted": dayjs(x.predicted)}))
-
-        // fetch('status.php')
-        //     .then(response => response.json())
-        //     .then(data => {
-        //         console.log('uuuuasfd')
-        //         this.offset = dayjs().diff(dayjs(data.serverTime), 'ms');
-        //         this.streak = data.streak;
-        //         this.measurements = data.measurements;
-        //         this.nextEstimate = data.nextEstimate;
-        //     })
+        fetch('status.php')
+            .then(response => response.json())
+            .then(data => {
+                this.offset = dayjs().diff(dayjs(data.serverTime), 'ms');
+                this.streak = data.streak;
+                this.measurements = data.measurements.map(x => ({"measured": dayjs(x.measured), "predicted": dayjs(x.predicted) }) );
+                this.measurements.reverse()  // Newest first
+                this.nextEstimate = dayjs(data.nextEstimate);
+            })
         setInterval(() => {this.clientTime = dayjs()}, this.updateInterval)
     }
 }).mount('#app')

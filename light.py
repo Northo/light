@@ -26,7 +26,7 @@ def get_full_status():
     interval = getattr(settings, "ACCEPTABLE_INTERVAL", 30)
     return {
         "measurements": times,
-        "nextEstiamte": str(nextEstiamte),
+        "nextEstimate": str(nextEstiamte),
         "acceptableInterval": interval,
         "serverTime": str(datetime.datetime.now()),
     }
@@ -60,6 +60,7 @@ if __name__ == "__main__":
         print(json.dumps({"success": success, "msg": msg}))
     else:
         print("Ugyldig kommando")
+    exit()
 
 
     if args[0] == "predict":

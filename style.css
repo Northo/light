@@ -27,7 +27,17 @@ p {
 	padding: 2.0em;;
 	margin-bottom: 10px;
 }
-#updatebutton:hover {
+
+
+.button--enabled {
+	background-color: green;
+}
+
+.button--disabled {
+	background-color: gray;
+}
+
+.button--enabled:hover {
 	box-shadow: 0 0 5px black inset;
 }
 #updatebuttonmaintext {
