@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 
-import mail
+from . import mail
 
 # usage: set recipients, subject and text, then run this script to send email
 

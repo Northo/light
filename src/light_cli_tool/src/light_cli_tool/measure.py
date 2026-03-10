@@ -4,7 +4,7 @@ import datetime
 
 def read_times():
     times = []
-    file = open("light.dat", "r")
+    file = open("/data/light.dat", "r")
     for line in file:
         if not line.startswith("JUMP "):
             time = datetime.datetime.strptime(line, "%d.%m.%y %H:%M:%S\n")
@@ -14,7 +14,7 @@ def read_times():
 
 def read_jumps():
     jumps = []
-    file = open("light.dat", "r")
+    file = open("/data/light.dat", "r")
     for line in file:
         if line.startswith("JUMP "):
             _, date, jump = line.split(" ")
@@ -26,7 +26,7 @@ def read_jumps():
 
 def add_time(time):
     line = time.strftime("%d.%m.%y %H:%M:%S\n")
-    file = open("light.dat", "a")
+    file = open("/data/light.dat", "a")
     file.write(line)
     file.close()
 

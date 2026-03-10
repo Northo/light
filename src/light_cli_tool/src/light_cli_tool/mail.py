@@ -141,7 +141,7 @@ def notify():
     text_common += "Fysikkland ønsker deg en fin dag videre.\n"
     text_common += "\n"
     text_common += "--- START LYSLOGG SIKKERHETSKOPI ---\n"
-    file = open("light.dat", "r")
+    file = open("/data/light.dat", "r")
     for line in file:
         text_common += line
     file.close()

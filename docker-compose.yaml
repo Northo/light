@@ -1,0 +1,16 @@
+services:
+  init-data:
+    image: busybox
+    volumes:
+      - light-data:/data
+    command: ["touch", "/data/light.dat"]
+  web:
+    build: .
+    ports: ["8080:80"]
+    volumes:
+      - light-data:/data
+    depends_on:
+      init-data:
+        condition: service_completed_successfully
+volumes:
+  light-data:

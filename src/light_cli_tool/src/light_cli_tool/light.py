@@ -4,9 +4,10 @@ import sys
 import os
 import datetime
 import time
-import measure
 import logging
-import mail
+
+from . import measure
+from . import mail
 
 def initialize_log():
     name = os.uname().nodename
@@ -17,7 +18,7 @@ def initialize_log():
     handler = logging.FileHandler(filename, "a", "utf-8")
     logging.basicConfig(level=minlevel, format=format, handlers=[handler])
 
-if __name__ == "__main__":
+def main():
     initialize_log()
 
     args = ["", "", ""]
@@ -51,9 +52,9 @@ if __name__ == "__main__":
     elif args[0] == "list":
         epoch = datetime.datetime.utcfromtimestamp(0)
         times = measure.read_times()
-        for time in times:
-            print(int((time - epoch).total_seconds() * 1000), end=" ")
-            pred = measure.get_prediction(time)
+        for time_ in times:
+            print(int((time_ - epoch).total_seconds() * 1000), end=" ")
+            pred = measure.get_prediction(time_)
             if pred is None:
                 print("-")
             else:
@@ -87,3 +88,7 @@ if __name__ == "__main__":
         mail.confirm_unsubscription(code, email)
     else:
         print("Ukjent kommando.")
+
+
+if __name__ == "__main__":
+    main()
